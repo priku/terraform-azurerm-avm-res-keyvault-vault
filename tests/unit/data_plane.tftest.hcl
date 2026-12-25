@@ -114,15 +114,18 @@ run "key_body" {
 run "key_rotation_policy_rejected" {
   command = plan
 
-  module {
-    source = "./modules/key"
-  }
-
   variables {
-    rotation_policy = { expire_after = "P90D" }
-    size            = 2048
-    type            = "RSA"
+    keys = {
+      rotated = {
+        name            = "rotated"
+        key_type        = "RSA"
+        key_size        = 2048
+        rotation_policy = { expire_after = "P90D" }
+      }
+    }
+    parent_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/test"
+    tenant_id = "00000000-0000-0000-0000-000000000000"
   }
 
-  expect_failures = [var.rotation_policy]
+  expect_failures = [var.keys]
 }

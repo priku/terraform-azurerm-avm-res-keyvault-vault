@@ -234,6 +234,10 @@ DESCRIPTION
   nullable    = false
 
   validation {
+    condition     = alltrue([for key in values(var.keys) : key.rotation_policy == null])
+    error_message = "Rotation policies need an AzAPI release that supports them (Azure/terraform-provider-azapi#1269)."
+  }
+  validation {
     error_message = "The `key_type` of each key must be one of `EC`, `EC-HSM`, `RSA`, or `RSA-HSM` (case-sensitive)."
     condition     = alltrue([for key in var.keys : contains(["EC", "EC-HSM", "RSA", "RSA-HSM"], key.key_type)])
   }

@@ -174,32 +174,6 @@ DESCRIPTION
   nullable    = false
 }
 
-variable "rotation_policy" {
-  type = object({
-    automatic = optional(object({
-      time_after_creation = optional(string, null)
-      time_before_expiry  = optional(string, null)
-    }), null)
-    expire_after         = optional(string, null)
-    notify_before_expiry = optional(string, null)
-  })
-  default     = null
-  description = <<DESCRIPTION
-The rotation policy of the key:
-
-- `automatic` - The automatic rotation policy of the key.
-  - `time_after_creation` - The time after creation of the key before it is automatically rotated as an ISO 8601 duration.
-  - `time_before_expiry` - The time before expiry of the key before it is automatically rotated as an ISO 8601 duration.
-- `expire_after` - The time after which the key expires.
-- `notify_before_expiry` - The time before expiry of the key when notification emails will be sent as an ISO 8601 duration.
-DESCRIPTION
-
-  validation {
-    condition     = var.rotation_policy == null
-    error_message = "Rotation policies need an AzAPI release that supports them (Azure/terraform-provider-azapi#1269)."
-  }
-}
-
 variable "size" {
   type        = number
   default     = null

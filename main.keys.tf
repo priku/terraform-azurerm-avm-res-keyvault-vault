@@ -20,7 +20,6 @@ module "keys" {
   }
   retry            = var.retry
   role_assignments = each.value.role_assignments
-  rotation_policy  = each.value.rotation_policy
   size             = each.value.key_size
   tags             = each.value.tags
   timeouts         = var.timeouts

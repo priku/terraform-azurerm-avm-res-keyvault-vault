@@ -240,31 +240,6 @@ map(object({
 
 Default: `{}`
 
-### <a name="input_rotation_policy"></a> [rotation\_policy](#input\_rotation\_policy)
-
-Description: The rotation policy of the key:
-
-- `automatic` - The automatic rotation policy of the key.
-  - `time_after_creation` - The time after creation of the key before it is automatically rotated as an ISO 8601 duration.
-  - `time_before_expiry` - The time before expiry of the key before it is automatically rotated as an ISO 8601 duration.
-- `expire_after` - The time after which the key expires.
-- `notify_before_expiry` - The time before expiry of the key when notification emails will be sent as an ISO 8601 duration.
-
-Type:
-
-```hcl
-object({
-    automatic = optional(object({
-      time_after_creation = optional(string, null)
-      time_before_expiry  = optional(string, null)
-    }), null)
-    expire_after         = optional(string, null)
-    notify_before_expiry = optional(string, null)
-  })
-```
-
-Default: `null`
-
 ### <a name="input_size"></a> [size](#input\_size)
 
 Description: The size of the RSA key, e.g. `2048` or `4096`. Required if `type` is `RSA` or `RSA-HSM`.
