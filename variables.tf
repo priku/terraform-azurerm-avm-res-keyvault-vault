@@ -163,6 +163,13 @@ DESCRIPTION
   nullable    = false
 }
 
+variable "key_vault_dns_suffix" {
+  type        = string
+  default     = "vault.azure.net"
+  description = "The DNS suffix of the Key Vault data plane. Override it in sovereign clouds, for example `vault.azure.cn`."
+  nullable    = false
+}
+
 variable "keys" {
   type = map(object({
     name     = string
@@ -485,7 +492,9 @@ variable "resource_types" {
     authorization_role_assignments                    = optional(string, "Microsoft.Authorization/roleAssignments@2022-04-01")
     insights_diagnostic_settings                      = optional(string, "Microsoft.Insights/diagnosticSettings@2021-05-01-preview")
     keyvault_vaults                                   = optional(string, "Microsoft.KeyVault/vaults@2026-02-01")
-    keyvault_vaults_certificates_contacts             = optional(string, "Microsoft.KeyVault/vaults/certificates/contacts@7.4")
+    keyvault_vaults_certificates_contacts             = optional(string, "Microsoft.KeyVault/vaults/certificates/contacts@2025-07-01")
+    keyvault_vaults_keys                              = optional(string, "Microsoft.KeyVault/vaults/keys@2025-07-01")
+    keyvault_vaults_secrets                           = optional(string, "Microsoft.KeyVault/vaults/secrets@2025-07-01")
     network_private_endpoints                         = optional(string, "Microsoft.Network/privateEndpoints@2025-05-01")
     network_private_endpoints_private_dns_zone_groups = optional(string, "Microsoft.Network/privateEndpoints/privateDnsZoneGroups@2025-05-01")
   })
@@ -498,6 +507,8 @@ AzAPI resource types and API versions used by the module, in `<provider>/<resour
 - `insights_diagnostic_settings` - The diagnostic settings. The default is a preview version because the stable version does not support log category groups.
 - `keyvault_vaults` - The key vault.
 - `keyvault_vaults_certificates_contacts` - The certificate contacts. This is a Key Vault data plane type, so the version is a data plane API version.
+- `keyvault_vaults_keys` - The keys. Also a data plane type.
+- `keyvault_vaults_secrets` - The secrets. Also a data plane type.
 - `network_private_endpoints` - The private endpoints.
 - `network_private_endpoints_private_dns_zone_groups` - The private DNS zone groups of the private endpoints.
 DESCRIPTION

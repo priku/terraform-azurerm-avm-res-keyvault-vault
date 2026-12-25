@@ -3,6 +3,7 @@ module "keys" {
   for_each = var.keys
 
   key_vault_resource_id = azapi_resource.this.id
+  key_vault_dns_suffix  = var.key_vault_dns_suffix
   location              = var.location
   name                  = each.value.name
   type                  = each.value.key_type
@@ -13,13 +14,16 @@ module "keys" {
   not_before_date       = each.value.not_before_date
   opts                  = each.value.key_opts
   release_policy        = each.value.release_policy
-  resource_types        = { authorization_role_assignments = var.resource_types.authorization_role_assignments }
-  retry                 = var.retry
-  role_assignments      = each.value.role_assignments
-  rotation_policy       = each.value.rotation_policy
-  size                  = each.value.key_size
-  tags                  = each.value.tags
-  timeouts              = var.timeouts
+  resource_types = {
+    authorization_role_assignments = var.resource_types.authorization_role_assignments
+    keyvault_vaults_keys           = var.resource_types.keyvault_vaults_keys
+  }
+  retry            = var.retry
+  role_assignments = each.value.role_assignments
+  rotation_policy  = each.value.rotation_policy
+  size             = each.value.key_size
+  tags             = each.value.tags
+  timeouts         = var.timeouts
 
   # Keys are created through the private endpoints once their DNS records exist.
   depends_on = [

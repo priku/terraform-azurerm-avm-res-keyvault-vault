@@ -3,6 +3,7 @@ module "secrets" {
   for_each = var.secrets
 
   key_vault_resource_id = azapi_resource.this.id
+  key_vault_dns_suffix  = var.key_vault_dns_suffix
   location              = var.location
   name                  = each.value.name
   content_type          = each.value.content_type
@@ -10,14 +11,17 @@ module "secrets" {
   expiration_date       = each.value.expiration_date
   ignore_body_changes   = { authorization_role_assignments = var.ignore_body_changes.authorization_role_assignments }
   not_before_date       = each.value.not_before_date
-  resource_types        = { authorization_role_assignments = var.resource_types.authorization_role_assignments }
-  retry                 = var.retry
-  role_assignments      = each.value.role_assignments
-  tags                  = each.value.tags
-  timeouts              = var.timeouts
-  value                 = try(var.secrets_value[each.key], null)
-  value_wo              = try(var.secrets_value_wo[each.key], null)
-  value_wo_version      = try(var.secrets_value_wo_version[each.key], null)
+  resource_types = {
+    authorization_role_assignments = var.resource_types.authorization_role_assignments
+    keyvault_vaults_secrets        = var.resource_types.keyvault_vaults_secrets
+  }
+  retry            = var.retry
+  role_assignments = each.value.role_assignments
+  tags             = each.value.tags
+  timeouts         = var.timeouts
+  value            = try(var.secrets_value[each.key], null)
+  value_wo         = try(var.secrets_value_wo[each.key], null)
+  value_wo_version = try(var.secrets_value_wo_version[each.key], null)
 
   # Secrets are created through the private endpoints once their DNS records exist.
   depends_on = [

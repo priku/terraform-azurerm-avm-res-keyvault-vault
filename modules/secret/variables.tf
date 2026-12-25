@@ -72,6 +72,13 @@ DESCRIPTION
   nullable    = false
 }
 
+variable "key_vault_dns_suffix" {
+  type        = string
+  default     = "vault.azure.net"
+  description = "The DNS suffix of the Key Vault data plane. Override it in sovereign clouds, for example `vault.azure.cn`."
+  nullable    = false
+}
+
 variable "not_before_date" {
   type        = string
   default     = null
@@ -86,12 +93,14 @@ variable "not_before_date" {
 variable "resource_types" {
   type = object({
     authorization_role_assignments = optional(string, "Microsoft.Authorization/roleAssignments@2022-04-01")
+    keyvault_vaults_secrets        = optional(string, "Microsoft.KeyVault/vaults/secrets@2025-07-01")
   })
   default     = {}
   description = <<DESCRIPTION
 AzAPI resource types and API versions used by the module, in `<provider>/<resource>@<api-version>` form.
 
 - `authorization_role_assignments` - The role assignments.
+- `keyvault_vaults_secrets` - The secret. This is a Key Vault data plane type, so the version is a data plane API version.
 DESCRIPTION
   nullable    = false
 }

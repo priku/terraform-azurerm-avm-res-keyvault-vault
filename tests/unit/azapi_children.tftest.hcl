@@ -1,4 +1,12 @@
 mock_provider "azapi" {
+  mock_resource "azapi_data_plane_resource" {
+    defaults = {
+      output = {
+        id  = "https://test.vault.azure.net/secrets/app/22222222222222222222222222222222"
+        key = { kid = "https://test.vault.azure.net/keys/app/11111111111111111111111111111111" }
+      }
+    }
+  }
   mock_resource "azapi_resource" {
     defaults = {
       output = {
@@ -27,19 +35,6 @@ mock_provider "azapi" {
   mock_data "azapi_client_config" {
     defaults = {
       subscription_resource_id = "/subscriptions/00000000-0000-0000-0000-000000000000"
-    }
-  }
-}
-
-mock_provider "azurerm" {
-  mock_resource "azurerm_key_vault_key" {
-    defaults = {
-      resource_versionless_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/test/providers/Microsoft.KeyVault/vaults/test/keys/cmk"
-    }
-  }
-  mock_resource "azurerm_key_vault_secret" {
-    defaults = {
-      resource_versionless_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/test/providers/Microsoft.KeyVault/vaults/test/secrets/app"
     }
   }
 }
@@ -78,7 +73,7 @@ run "certificate_contacts_use_data_plane" {
   }
 
   assert {
-    condition     = azapi_data_plane_resource.certificate_contacts[0].type == "Microsoft.KeyVault/vaults/certificates/contacts@7.4"
+    condition     = azapi_data_plane_resource.certificate_contacts[0].type == "Microsoft.KeyVault/vaults/certificates/contacts@2025-07-01"
     error_message = "Certificate contacts MUST use the type from var.resource_types."
   }
 
@@ -122,9 +117,9 @@ run "key_role_assignment_by_name" {
     error_message = "Key role assignments MUST resolve the role name to its definition ID."
   }
   providers = {
-    azapi   = azapi
-    azurerm = azurerm
-    random  = random
+    azapi  = azapi
+    random = random
+    time   = time
   }
 }
 
@@ -152,8 +147,8 @@ run "secret_role_assignment_by_name" {
     error_message = "Secret role assignments MUST resolve the role name to its definition ID."
   }
   providers = {
-    azapi   = azapi
-    azurerm = azurerm
-    random  = random
+    azapi  = azapi
+    random = random
+    time   = time
   }
 }

@@ -22,13 +22,6 @@ module "keyvault_key" {
   # Optional
   size = 2048
   opts = ["sign", "verify"]
-  rotation_policy = {
-    automatic = {
-      time_before_expiry = "P30D"
-    }
-    expire_after         = "P90D"
-    notify_before_expiry = "P29D"
-  }
   role_assignments = {
     crypto_user = {
       role_definition_id_or_name = "Key Vault Crypto User"

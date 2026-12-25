@@ -22,7 +22,7 @@ resource "azapi_resource" "role_assignments" {
   for_each = var.role_assignments
 
   name                 = module.avm_interfaces.role_assignments_azapi[each.key].name
-  parent_id            = azurerm_key_vault_key.this.resource_versionless_id
+  parent_id            = local.resource_versionless_id
   type                 = var.resource_types.authorization_role_assignments
   body                 = module.avm_interfaces.role_assignments_azapi[each.key].body
   ignore_body_changes  = length(var.ignore_body_changes.authorization_role_assignments) > 0 ? var.ignore_body_changes.authorization_role_assignments : null
@@ -54,6 +54,8 @@ resource "azapi_resource" "role_assignments" {
       update = timeouts.value.update
     }
   }
+
+  depends_on = [azapi_data_plane_resource.this]
 
   lifecycle {
     # Upgraded assignments keep the GUID azurerm generated, while the interfaces module generates a

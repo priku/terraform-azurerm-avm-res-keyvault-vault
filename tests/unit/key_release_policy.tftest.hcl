@@ -1,5 +1,3 @@
-mock_provider "azurerm" {}
-
 mock_provider "azapi" {
   mock_data "azapi_client_config" {
     defaults = {
@@ -129,13 +127,13 @@ run "key_without_release_policy" {
   }
 
   assert {
-    condition     = length(azurerm_key_vault_key.this.release_policy) == 0
-    error_message = "Omitting a release policy must leave the provider block absent."
+    condition     = !can(azapi_data_plane_resource.this.body.release_policy)
+    error_message = "Omitting a release policy must leave it out of the body."
   }
   providers = {
-    azapi   = azapi
-    azurerm = azurerm
-    random  = random
+    azapi  = azapi
+    random = random
+    time   = time
   }
 }
 
@@ -159,13 +157,13 @@ run "key_with_release_policy" {
   }
 
   assert {
-    condition     = azurerm_key_vault_key.this.release_policy[0].json == var.release_policy.json && azurerm_key_vault_key.this.release_policy[0].immutable == true
+    condition     = azapi_data_plane_resource.this.body.release_policy.data == trimsuffix(trimsuffix(base64encode(var.release_policy.json), "="), "=") && azapi_data_plane_resource.this.body.release_policy.immutable == true
     error_message = "The configured release policy must reach the key resource unchanged."
   }
   providers = {
-    azapi   = azapi
-    azurerm = azurerm
-    random  = random
+    azapi  = azapi
+    random = random
+    time   = time
   }
 }
 
@@ -188,12 +186,12 @@ run "key_release_policy_defaults_to_mutable" {
   }
 
   assert {
-    condition     = azurerm_key_vault_key.this.release_policy[0].immutable == false
+    condition     = azapi_data_plane_resource.this.body.release_policy.immutable == false
     error_message = "Omitting immutable must preserve the provider's mutable default."
   }
   providers = {
-    azapi   = azapi
-    azurerm = azurerm
-    random  = random
+    azapi  = azapi
+    random = random
+    time   = time
   }
 }

@@ -6,8 +6,6 @@ mock_provider "azapi" {
   }
 }
 
-mock_provider "azurerm" {}
-
 mock_provider "random" {}
 
 mock_provider "time" {}
@@ -65,9 +63,9 @@ run "key_telemetry_enabled" {
     error_message = "The key submodule must enable deployment telemetry by default."
   }
   providers = {
-    azapi   = azapi
-    azurerm = azurerm
-    random  = random
+    azapi  = azapi
+    random = random
+    time   = time
   }
 }
 
@@ -92,9 +90,9 @@ run "key_telemetry_disabled" {
     error_message = "Disabling telemetry must omit the key telemetry resources."
   }
   providers = {
-    azapi   = azapi
-    azurerm = azurerm
-    random  = random
+    azapi  = azapi
+    random = random
+    time   = time
   }
 }
 
@@ -118,9 +116,9 @@ run "secret_telemetry_enabled" {
     error_message = "The secret submodule must enable deployment telemetry by default."
   }
   providers = {
-    azapi   = azapi
-    azurerm = azurerm
-    random  = random
+    azapi  = azapi
+    random = random
+    time   = time
   }
 }
 
@@ -144,9 +142,9 @@ run "secret_telemetry_disabled" {
     error_message = "Disabling telemetry must omit the secret telemetry resources."
   }
   providers = {
-    azapi   = azapi
-    azurerm = azurerm
-    random  = random
+    azapi  = azapi
+    random = random
+    time   = time
   }
 }
 

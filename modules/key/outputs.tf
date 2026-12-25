@@ -1,6 +1,6 @@
 output "e" {
   description = "The RSA public exponent of the Key Vault Key. Use together with `n`, which carries the modulus. Empty for EC keys."
-  value       = azurerm_key_vault_key.this.e
+  value       = try(azapi_data_plane_resource.this.output.key.e, "")
 }
 
 output "id" {
@@ -16,32 +16,22 @@ example, requires this versioned form and is told to follow rotation by a separa
 setting. Use `versionless_id` only where the consuming API documents that it accepts a
 versionless URI.
 DESCRIPTION
-  value       = azurerm_key_vault_key.this.id
+  value       = azapi_data_plane_resource.this.output.key.kid
 }
 
 output "n" {
   description = "The RSA modulus of the Key Vault Key. Use together with `e`, which carries the public exponent. Empty for EC keys."
-  value       = azurerm_key_vault_key.this.n
+  value       = try(azapi_data_plane_resource.this.output.key.n, "")
 }
 
 output "name" {
   description = "The name of the Key Vault Key."
-  value       = azurerm_key_vault_key.this.name
-}
-
-output "public_key_openssh" {
-  description = "The OpenSSH encoded public key of the Key Vault Key. Empty for `P-256K` keys, which the provider does not derive a public key for."
-  value       = azurerm_key_vault_key.this.public_key_openssh
-}
-
-output "public_key_pem" {
-  description = "The PEM encoded public key of the Key Vault Key. Empty for `P-256K` keys, which the provider does not derive a public key for."
-  value       = azurerm_key_vault_key.this.public_key_pem
+  value       = azapi_data_plane_resource.this.name
 }
 
 output "release_policy_configured" {
   description = "Whether the key has a release policy configured."
-  value       = length(azurerm_key_vault_key.this.release_policy) > 0
+  value       = var.release_policy != null
 }
 
 output "resource_id" {
@@ -52,7 +42,7 @@ The versioned Azure Resource Manager (ARM) resource ID of the key, in the form
 This is an ARM resource ID, not a data plane URI. Use `id` when a service asks for a
 key vault key URI or identifier such as `https://<vault-name>.vault.azure.net/keys/...`.
 DESCRIPTION
-  value       = azurerm_key_vault_key.this.resource_id
+  value       = "${local.resource_versionless_id}/versions/${local.version}"
 }
 
 output "resource_versionless_id" {
@@ -63,7 +53,7 @@ The versionless Azure Resource Manager (ARM) resource ID of the key, in the form
 This is an ARM resource ID, not a data plane URI. Because it does not pin a key version,
 services that support it will pick up new key versions automatically.
 DESCRIPTION
-  value       = azurerm_key_vault_key.this.resource_versionless_id
+  value       = local.resource_versionless_id
 }
 
 output "versionless_id" {
@@ -74,15 +64,15 @@ The versionless data plane URI of the key, in the form
 Because it does not pin a key version, services that support it will pick up new key
 versions automatically. Use `id` when a service requires a specific key version.
 DESCRIPTION
-  value       = azurerm_key_vault_key.this.versionless_id
+  value       = "https://${local.vault_host}/keys/${var.name}"
 }
 
 output "x" {
   description = "The EC X component of the Key Vault Key. Use together with `y`, which carries the Y component. Empty for RSA keys."
-  value       = azurerm_key_vault_key.this.x
+  value       = try(azapi_data_plane_resource.this.output.key.x, "")
 }
 
 output "y" {
   description = "The EC Y component of the Key Vault Key. Use together with `x`, which carries the X component. Empty for RSA keys."
-  value       = azurerm_key_vault_key.this.y
+  value       = try(azapi_data_plane_resource.this.output.key.y, "")
 }

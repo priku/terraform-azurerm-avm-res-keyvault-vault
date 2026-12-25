@@ -282,7 +282,7 @@ data "azapi_resource_list" "diagnostic_categories" {
 resource "azapi_data_plane_resource" "certificate_contacts" {
   count = length(var.contacts) > 0 ? 1 : 0
 
-  parent_id = trimsuffix(trimprefix(azapi_resource.this.output.properties.vaultUri, "https://"), "/")
+  parent_id = "${var.name}.${var.key_vault_dns_suffix}"
   type      = var.resource_types.keyvault_vaults_certificates_contacts
   body = {
     contacts = [
@@ -307,7 +307,10 @@ resource "azapi_data_plane_resource" "certificate_contacts" {
     }
   }
 
-  depends_on = [time_sleep.wait_for_rbac_before_contact_operations]
+  depends_on = [
+    azapi_resource.this,
+    time_sleep.wait_for_rbac_before_contact_operations
+  ]
 }
 
 # `azapi_data_plane_resource` cannot take over the state of the AzureRM resource. The old resource

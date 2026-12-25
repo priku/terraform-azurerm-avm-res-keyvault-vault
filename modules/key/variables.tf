@@ -78,6 +78,13 @@ DESCRIPTION
   nullable    = false
 }
 
+variable "key_vault_dns_suffix" {
+  type        = string
+  default     = "vault.azure.net"
+  description = "The DNS suffix of the Key Vault data plane. Override it in sovereign clouds, for example `vault.azure.cn`."
+  nullable    = false
+}
+
 variable "not_before_date" {
   type        = string
   default     = null
@@ -112,12 +119,14 @@ DESCRIPTION
 variable "resource_types" {
   type = object({
     authorization_role_assignments = optional(string, "Microsoft.Authorization/roleAssignments@2022-04-01")
+    keyvault_vaults_keys           = optional(string, "Microsoft.KeyVault/vaults/keys@2025-07-01")
   })
   default     = {}
   description = <<DESCRIPTION
 AzAPI resource types and API versions used by the module, in `<provider>/<resource>@<api-version>` form.
 
 - `authorization_role_assignments` - The role assignments.
+- `keyvault_vaults_keys` - The key. This is a Key Vault data plane type, so the version is a data plane API version.
 DESCRIPTION
   nullable    = false
 }
@@ -184,6 +193,11 @@ The rotation policy of the key:
 - `expire_after` - The time after which the key expires.
 - `notify_before_expiry` - The time before expiry of the key when notification emails will be sent as an ISO 8601 duration.
 DESCRIPTION
+
+  validation {
+    condition     = var.rotation_policy == null
+    error_message = "Rotation policies need an AzAPI release that supports them (Azure/terraform-provider-azapi#1269)."
+  }
 }
 
 variable "size" {

@@ -89,6 +89,33 @@ These cases need extra steps:
   `module.<module-name>.module.keys["<keys map key>"]` or `module.<module-name>.module.secrets["<secrets map key>"]`
   instead of `module.<module-name>`.
 
+- **Keys and secrets** (`keys` or `secrets` is set). AzAPI cannot take over the state of the AzureRM
+  resources yet ([Azure/terraform-provider-azapi#1267](https://github.com/Azure/terraform-provider-azapi/issues/1267)).
+  They are dropped from the state without being deleted. Import each one with an `import` block in your
+  root module, or the apply stops with `Resource already exists`:
+
+  ```hcl
+  import {
+    to = module.<module-name>.module.keys["<keys map key>"].azapi_data_plane_resource.this
+    id = "<key vault name>.vault.azure.net/keys/<key name>|Microsoft.KeyVault/vaults/keys@2025-07-01"
+  }
+
+  import {
+    to = module.<module-name>.module.secrets["<secrets map key>"].azapi_data_plane_resource.this
+    id = "<key vault name>.vault.azure.net/secrets/<secret name>|Microsoft.KeyVault/vaults/secrets@2025-07-01"
+  }
+  ```
+
+  Do not apply a plan that replaces a key: a new key cannot decrypt data that the old one protects.
+
+  Other differences from the AzureRM version:
+
+  - `rotation_policy` is rejected until AzAPI supports it
+    ([Azure/terraform-provider-azapi#1269](https://github.com/Azure/terraform-provider-azapi/pull/1269)).
+  - `public_key_pem` and `public_key_openssh` are gone. Azure returns `n`, `e`, `x` and `y` only.
+  - A soft-deleted key or secret with the same name is not recovered or purged. Recover it yourself first.
+  - Every change to a secret, including its tags, creates a new version of it.
+
 - **Certificate contacts** (`contacts` is set). The AzureRM provider managed them as its own resource,
   which is dropped from the state, and AzAPI does not take over an existing resource it did not create.
   Import the contacts once with an `import` block in your root module:
@@ -96,7 +123,7 @@ These cases need extra steps:
   ```hcl
   import {
     to = module.<module-name>.azapi_data_plane_resource.certificate_contacts[0]
-    id = "<key vault name>.vault.azure.net/certificates/contacts|Microsoft.KeyVault/vaults/certificates/contacts@7.4"
+    id = "<key vault name>.vault.azure.net/certificates/contacts|Microsoft.KeyVault/vaults/certificates/contacts@2025-07-01"
   }
   ```
 

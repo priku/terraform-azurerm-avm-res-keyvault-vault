@@ -1,7 +1,7 @@
 output "keys" {
   description = <<DESCRIPTION
 A map of key keys to key values. The map key is the key of the `var.keys` map entry (not
-the name of the key itself). The key value is not the entire azurerm_key_vault_key
+the name of the key itself). The key value is not the entire key
 resource, only the attributes listed below are exposed.
 
 The key value contains the following attributes, grouped by purpose:
@@ -12,10 +12,6 @@ Identifiers:
 - versionless_id: The versionless data plane URI of the key, in the form `https://<vault-name>.vault.azure.net/keys/<key-name>`. Use only where the consuming API documents that it accepts a versionless URI; supporting rotation does not imply this.
 - resource_id: The versioned ARM resource ID of the key, in the form `/subscriptions/<subscription-id>/resourceGroups/<resource-group-name>/providers/Microsoft.KeyVault/vaults/<vault-name>/keys/<key-name>/versions/<key-version>`.
 - resource_versionless_id: The versionless ARM resource ID of the key, in the form `/subscriptions/<subscription-id>/resourceGroups/<resource-group-name>/providers/Microsoft.KeyVault/vaults/<vault-name>/keys/<key-name>`.
-
-Encoded public key, for RSA and for EC curves other than `P-256K`:
-- public_key_pem: The PEM encoded public key of the key.
-- public_key_openssh: The OpenSSH encoded public key of the key.
 
 Raw RSA public key components, empty for EC keys. These are a pair:
 - n: The RSA modulus of the key.
@@ -125,7 +121,7 @@ output "secrets" {
   description = <<DESCRIPTION
 A map of secret keys to secret values. The map key is the key of the `var.secrets` map
 entry (not the name of the secret itself). The secret value is not the entire
-azurerm_key_vault_secret resource, only the attributes listed below are exposed.
+secret resource, only the attributes listed below are exposed.
 
 The secret value contains the following attributes:
 - id: The versioned data plane URI of the secret, in the form `https://<vault-name>.vault.azure.net/secrets/<secret-name>/<secret-version>`.
