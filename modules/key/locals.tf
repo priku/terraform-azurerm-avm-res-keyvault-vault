@@ -1,7 +1,9 @@
 locals {
   attributes = merge(
     var.expiration_date == null ? {} : { exp = provider::time::rfc3339_parse(var.expiration_date).unix },
-    var.not_before_date == null ? {} : { nbf = provider::time::rfc3339_parse(var.not_before_date).unix }
+    var.not_before_date == null ? {} : { nbf = provider::time::rfc3339_parse(var.not_before_date).unix },
+    # Azure accepts a release policy only on an exportable key.
+    var.release_policy == null ? {} : { exportable = true }
   )
   key_vault               = provider::azapi::parse_resource_id("Microsoft.KeyVault/vaults", var.key_vault_resource_id)
   resource_versionless_id = "${var.key_vault_resource_id}/keys/${var.name}"

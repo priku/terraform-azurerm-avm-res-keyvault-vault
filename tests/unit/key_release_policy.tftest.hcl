@@ -157,7 +157,7 @@ run "key_with_release_policy" {
   }
 
   assert {
-    condition     = azapi_data_plane_resource.this.body.release_policy.data == trimsuffix(trimsuffix(base64encode(var.release_policy.json), "="), "=") && azapi_data_plane_resource.this.body.release_policy.immutable == true
+    condition     = azapi_data_plane_resource.this.body.release_policy.data == trimsuffix(trimsuffix(base64encode(var.release_policy.json), "="), "=") && azapi_data_plane_resource.this.body.release_policy.immutable == true && azapi_data_plane_resource.this.body.attributes.exportable == true
     error_message = "The configured release policy must reach the key resource unchanged."
   }
   providers = {
