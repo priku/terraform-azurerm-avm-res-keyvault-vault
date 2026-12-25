@@ -91,6 +91,33 @@ These cases need extra steps:
   `module.<module-name>.module.keys["<keys map key>"]` or `module.<module-name>.module.secrets["<secrets map key>"]`
   instead of `module.<module-name>`.
 
+- **Keys and secrets** (`keys` or `secrets` is set). AzAPI cannot take over the state of the AzureRM
+  resources yet ([Azure/terraform-provider-azapi#1267](https://github.com/Azure/terraform-provider-azapi/issues/1267)).
+  They are dropped from the state without being deleted. Import each one with an `import` block in your
+  root module, or the apply stops with `Resource already exists`:
+
+  ```hcl
+  import {
+    to = module.<module-name>.module.keys["<keys map key>"].azapi_data_plane_resource.this
+    id = "<key vault name>.vault.azure.net/keys/<key name>|Microsoft.KeyVault/vaults/keys@2025-07-01"
+  }
+
+  import {
+    to = module.<module-name>.module.secrets["<secrets map key>"].azapi_data_plane_resource.this
+    id = "<key vault name>.vault.azure.net/secrets/<secret name>|Microsoft.KeyVault/vaults/secrets@2025-07-01"
+  }
+  ```
+
+  Do not apply a plan that replaces a key: a new key cannot decrypt data that the old one protects.
+
+  Other differences from the AzureRM version:
+
+  - `rotation_policy` is rejected until AzAPI supports it
+    ([Azure/terraform-provider-azapi#1269](https://github.com/Azure/terraform-provider-azapi/pull/1269)).
+  - `public_key_pem` and `public_key_openssh` are gone. Azure returns `n`, `e`, `x` and `y` only.
+  - A soft-deleted key or secret with the same name is not recovered or purged. Recover it yourself first.
+  - Every change to a secret, including its tags, creates a new version of it.
+
 - **Certificate contacts** (`contacts` is set). The AzureRM provider managed them as its own resource,
   which is dropped from the state, and AzAPI does not take over an existing resource it did not create.
   Import the contacts once with an `import` block in your root module:
@@ -98,7 +125,7 @@ These cases need extra steps:
   ```hcl
   import {
     to = module.<module-name>.azapi_data_plane_resource.certificate_contacts[0]
-    id = "<key vault name>.vault.azure.net/certificates/contacts|Microsoft.KeyVault/vaults/certificates/contacts@7.4"
+    id = "<key vault name>.vault.azure.net/certificates/contacts|Microsoft.KeyVault/vaults/certificates/contacts@2025-07-01"
   }
   ```
 
@@ -123,11 +150,9 @@ The following requirements are needed by this module:
 
 - <a name="requirement_azapi"></a> [azapi](#requirement\_azapi) (~> 2.12)
 
-- <a name="requirement_azurerm"></a> [azurerm](#requirement\_azurerm) (>= 4.81, < 5.0)
-
 - <a name="requirement_random"></a> [random](#requirement\_random) (~> 3.5)
 
-- <a name="requirement_time"></a> [time](#requirement\_time) (~> 0.9)
+- <a name="requirement_time"></a> [time](#requirement\_time) (~> 0.12)
 
 ## Resources
 
@@ -303,6 +328,14 @@ object({
 ```
 
 Default: `{}`
+
+### <a name="input_key_vault_dns_suffix"></a> [key\_vault\_dns\_suffix](#input\_key\_vault\_dns\_suffix)
+
+Description: The DNS suffix of the Key Vault data plane. Override it in sovereign clouds, for example `vault.azure.cn`.
+
+Type: `string`
+
+Default: `"vault.azure.net"`
 
 ### <a name="input_keys"></a> [keys](#input\_keys)
 
@@ -557,6 +590,8 @@ Description: AzAPI resource types and API versions used by the module, in `<prov
 - `insights_diagnostic_settings` - The diagnostic settings. The default is a preview version because the stable version does not support log category groups.
 - `keyvault_vaults` - The key vault.
 - `keyvault_vaults_certificates_contacts` - The certificate contacts. This is a Key Vault data plane type, so the version is a data plane API version.
+- `keyvault_vaults_keys` - The keys. Also a data plane type.
+- `keyvault_vaults_secrets` - The secrets. Also a data plane type.
 - `network_private_endpoints` - The private endpoints.
 - `network_private_endpoints_private_dns_zone_groups` - The private DNS zone groups of the private endpoints.
 
@@ -568,7 +603,9 @@ object({
     authorization_role_assignments                    = optional(string, "Microsoft.Authorization/roleAssignments@2022-04-01")
     insights_diagnostic_settings                      = optional(string, "Microsoft.Insights/diagnosticSettings@2021-05-01-preview")
     keyvault_vaults                                   = optional(string, "Microsoft.KeyVault/vaults@2026-02-01")
-    keyvault_vaults_certificates_contacts             = optional(string, "Microsoft.KeyVault/vaults/certificates/contacts@7.4")
+    keyvault_vaults_certificates_contacts             = optional(string, "Microsoft.KeyVault/vaults/certificates/contacts@2025-07-01")
+    keyvault_vaults_keys                              = optional(string, "Microsoft.KeyVault/vaults/keys@2025-07-01")
+    keyvault_vaults_secrets                           = optional(string, "Microsoft.KeyVault/vaults/secrets@2025-07-01")
     network_private_endpoints                         = optional(string, "Microsoft.Network/privateEndpoints@2025-05-01")
     network_private_endpoints_private_dns_zone_groups = optional(string, "Microsoft.Network/privateEndpoints/privateDnsZoneGroups@2025-05-01")
   })
@@ -810,7 +847,7 @@ The following outputs are exported:
 ### <a name="output_keys"></a> [keys](#output\_keys)
 
 Description: A map of key keys to key values. The map key is the key of the `var.keys` map entry (not  
-the name of the key itself). The key value is not the entire azurerm\_key\_vault\_key  
+the name of the key itself). The key value is not the entire key  
 resource, only the attributes listed below are exposed.
 
 The key value contains the following attributes, grouped by purpose:
@@ -821,10 +858,6 @@ Identifiers:
 - versionless\_id: The versionless data plane URI of the key, in the form `https://<vault-name>.vault.azure.net/keys/<key-name>`. Use only where the consuming API documents that it accepts a versionless URI; supporting rotation does not imply this.
 - resource\_id: The versioned ARM resource ID of the key, in the form `/subscriptions/<subscription-id>/resourceGroups/<resource-group-name>/providers/Microsoft.KeyVault/vaults/<vault-name>/keys/<key-name>/versions/<key-version>`.
 - resource\_versionless\_id: The versionless ARM resource ID of the key, in the form `/subscriptions/<subscription-id>/resourceGroups/<resource-group-name>/providers/Microsoft.KeyVault/vaults/<vault-name>/keys/<key-name>`.
-
-Encoded public key, for RSA and for EC curves other than `P-256K`:
-- public\_key\_pem: The PEM encoded public key of the key.
-- public\_key\_openssh: The OpenSSH encoded public key of the key.
 
 Raw RSA public key components, empty for EC keys. These are a pair:
 - n: The RSA modulus of the key.
@@ -880,7 +913,7 @@ Description: The Azure resource id of the key vault.
 
 Description: A map of secret keys to secret values. The map key is the key of the `var.secrets` map  
 entry (not the name of the secret itself). The secret value is not the entire  
-azurerm\_key\_vault\_secret resource, only the attributes listed below are exposed.
+secret resource, only the attributes listed below are exposed.
 
 The secret value contains the following attributes:
 - id: The versioned data plane URI of the secret, in the form `https://<vault-name>.vault.azure.net/secrets/<secret-name>/<secret-version>`.

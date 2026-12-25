@@ -55,8 +55,6 @@ resource "azapi_resource" "role_assignments" {
     }
   }
 
-  depends_on = [azapi_data_plane_resource.this]
-
   lifecycle {
     # Upgraded assignments keep the GUID azurerm generated, while the interfaces module generates a
     # new one.
@@ -67,6 +65,7 @@ resource "azapi_resource" "role_assignments" {
       error_message = "The role definition `${each.value.role_definition_id_or_name}` was not found in the resource group. Use the name of a role definition that can be assigned there, or the role definition's resource ID."
     }
   }
+  depends_on = [azapi_data_plane_resource.this]
 }
 
 moved {

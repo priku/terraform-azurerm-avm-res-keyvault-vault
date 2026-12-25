@@ -24,13 +24,6 @@ module "keyvault_key" {
   # Optional
   size = 2048
   opts = ["sign", "verify"]
-  rotation_policy = {
-    automatic = {
-      time_before_expiry = "P30D"
-    }
-    expire_after         = "P90D"
-    notify_before_expiry = "P29D"
-  }
   role_assignments = {
     crypto_user = {
       role_definition_id_or_name = "Key Vault Crypto User"
@@ -49,15 +42,15 @@ The following requirements are needed by this module:
 
 - <a name="requirement_azapi"></a> [azapi](#requirement\_azapi) (~> 2.12)
 
-- <a name="requirement_azurerm"></a> [azurerm](#requirement\_azurerm) (>= 4.81, < 5.0)
+- <a name="requirement_time"></a> [time](#requirement\_time) (~> 0.12)
 
 ## Resources
 
 The following resources are used by this module:
 
+- [azapi_data_plane_resource.this](https://registry.terraform.io/providers/Azure/azapi/latest/docs/resources/data_plane_resource) (resource)
 - [azapi_resource.role_assignments](https://registry.terraform.io/providers/Azure/azapi/latest/docs/resources/resource) (resource)
 - [azapi_resource.telemetry](https://registry.terraform.io/providers/Azure/azapi/latest/docs/resources/resource) (resource)
-- [azurerm_key_vault_key.this](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/key_vault_key) (resource)
 - [terraform_data.telemetry](https://registry.terraform.io/providers/hashicorp/terraform/latest/docs/resources/data) (resource)
 - [azapi_client_config.telemetry](https://registry.terraform.io/providers/Azure/azapi/latest/docs/data-sources/client_config) (data source)
 - [azapi_resource_list.role_definitions](https://registry.terraform.io/providers/Azure/azapi/latest/docs/data-sources/resource_list) (data source)
@@ -137,6 +130,14 @@ object({
 
 Default: `{}`
 
+### <a name="input_key_vault_dns_suffix"></a> [key\_vault\_dns\_suffix](#input\_key\_vault\_dns\_suffix)
+
+Description: The DNS suffix of the Key Vault data plane. Override it in sovereign clouds, for example `vault.azure.cn`.
+
+Type: `string`
+
+Default: `"vault.azure.net"`
+
 ### <a name="input_not_before_date"></a> [not\_before\_date](#input\_not\_before\_date)
 
 Description: key not usable before as a UTC datetime (Y-m-d'T'H:M:S'Z').
@@ -176,12 +177,14 @@ Default: `null`
 Description: AzAPI resource types and API versions used by the module, in `<provider>/<resource>@<api-version>` form.
 
 - `authorization_role_assignments` - The role assignments.
+- `keyvault_vaults_keys` - The key. This is a Key Vault data plane type, so the version is a data plane API version.
 
 Type:
 
 ```hcl
 object({
     authorization_role_assignments = optional(string, "Microsoft.Authorization/roleAssignments@2022-04-01")
+    keyvault_vaults_keys           = optional(string, "Microsoft.KeyVault/vaults/keys@2025-07-01")
   })
 ```
 
@@ -323,14 +326,6 @@ Description: The RSA modulus of the Key Vault Key. Use together with `e`, which 
 ### <a name="output_name"></a> [name](#output\_name)
 
 Description: The name of the Key Vault Key.
-
-### <a name="output_public_key_openssh"></a> [public\_key\_openssh](#output\_public\_key\_openssh)
-
-Description: The OpenSSH encoded public key of the Key Vault Key. Empty for `P-256K` keys, which the provider does not derive a public key for.
-
-### <a name="output_public_key_pem"></a> [public\_key\_pem](#output\_public\_key\_pem)
-
-Description: The PEM encoded public key of the Key Vault Key. Empty for `P-256K` keys, which the provider does not derive a public key for.
 
 ### <a name="output_release_policy_configured"></a> [release\_policy\_configured](#output\_release\_policy\_configured)
 

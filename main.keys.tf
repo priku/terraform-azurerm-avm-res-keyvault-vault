@@ -3,7 +3,6 @@ module "keys" {
   for_each = var.keys
 
   key_vault_resource_id = azapi_resource.this.id
-  key_vault_dns_suffix  = var.key_vault_dns_suffix
   location              = var.location
   name                  = each.value.name
   type                  = each.value.key_type
@@ -11,6 +10,7 @@ module "keys" {
   enable_telemetry      = var.enable_telemetry
   expiration_date       = each.value.expiration_date
   ignore_body_changes   = { authorization_role_assignments = var.ignore_body_changes.authorization_role_assignments }
+  key_vault_dns_suffix  = var.key_vault_dns_suffix
   not_before_date       = each.value.not_before_date
   opts                  = each.value.key_opts
   release_policy        = each.value.release_policy
