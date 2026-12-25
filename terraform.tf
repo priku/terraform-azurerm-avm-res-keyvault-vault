@@ -8,7 +8,7 @@ terraform {
     }
     azurerm = {
       source  = "hashicorp/azurerm"
-      version = ">= 4.81, < 5.0"
+      version = ">= 4.81, < 6.0"
     }
     # tflint-ignore: terraform_unused_required_providers
     random = {
